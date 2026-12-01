@@ -1,5 +1,6 @@
-idf_component_register(SRCS "main.cpp"
+idf_component_register(SRCS "main.c"
                     INCLUDE_DIRS "."
-                    REQUIRES board_config sensor_base sensor_i2c sensor_manager
-                             sensor_bme280 sensor_pm2009 sensor_cm1107
-                             sensor_cb_hcho sensor_battery lcd_i2c)
+                    PRIV_REQUIRES esp_driver_i2c esp_driver_uart esp_driver_ledc
+                                  esp_driver_gpio esp_wifi esp_netif esp_event
+                                  nvs_flash esp_http_server esp_adc)
+                    
