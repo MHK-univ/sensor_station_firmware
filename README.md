@@ -14,10 +14,10 @@ Edge AI 기반 환경 센서 스테이션 및 실시간 모니터링 플랫폼 �
 - [x] 통합 회로 설계 (Overall.SchDoc)
 - [ ] 센서 통합 측정 루프
 - [ ] 엣지 AI 추론
-- [ ] 무선 데이터 전송 (실시간 모니터링 플랫폼)
+- [x] 무선 데이터 전송 (실시간 모니터링 플랫폼)
 - [ ] OTA 펌웨어 업데이트
 - [ ] LCD 표시
-- [ ] 배터리 전원 전환 (정전 대비)
+- [x] 배터리 전원 전환 (정전 대비)
 
 ## 하드웨어 구성
 
@@ -48,7 +48,6 @@ LiPo 3.7V ──► LOLIN S3 Pro (BT+/BT-) ──VIN──► DC-DC 5V 승압 �
 ```
 
 - PM2009, CM1107은 5V ±0.1V가 필요하여 승압 컨버터를 사용합니다.
-- 외부 전원은 USB-C 전원 전용 판넬 단자(5V)를 사용할 예정입니다.
 
 ## 개발 환경
 
@@ -76,7 +75,7 @@ CAP_SensorStation/
 ├─ components/      # 센서별 드라이버 (bme280, cm1107, pm2009, cb_hcho)
 ├─ docs/            # 회로도, 데이터시트, 테스트 결과
 ├─ hardware/        # 회로도(SchDoc), PCB, 패키징(STEP)
-├─ archieve/       # 센서별 단독 테스트 코드 (보관용)
+├─ archive/         # 센서별 단독 테스트 코드 (보관용)
 ├─ sdkconfig.defaults
 └─ partitions.csv   # OTA 파티션 테이블
 ```
