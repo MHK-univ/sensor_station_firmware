@@ -24,6 +24,7 @@ esp_err_t cm1107_read(int *co2_ppm)
        if (i2c_master_receive(s_dev, rx, 5, 200) == ESP_OK && rx[0] == 0x01 &&
         (uint8_t)(0 - (rx[0] + rx[1] + rx[2] + rx[3])) == rx[4] &&
         (rx[1] * 256 + rx[2]) > 0) {
+            *co2_ppm = rx[1] * 256 + rx[2];
             return ESP_OK;
         }
         vTaskDelay(pdMS_TO_TICKS(200));

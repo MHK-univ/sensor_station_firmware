@@ -2,22 +2,23 @@
 
 Edge AI 기반 환경 센서 스테이션 및 실시간 모니터링 플랫폼 — ESP32-S3 펌웨어
 
-> 영남대학교 캡스톤 디자인 | 상태: 개발 중 (v0.1.0-dev)
+> 영남대학교 캡스톤 디자인 | 상태: 개발 중 (v0.1.1-dev)
 
 ## 개요
 
-실내 환경(온·습도, 미세먼지, CO₂, 포름알데히드)을 하나의 보드에서 측정하고, 엣지(ESP32-S3)에서 분석하여 실시간 모니터링 플랫폼으로 전송하는 센서 스테이션입니다. 정전 대비 배터리와 OTA 펌웨어 업데이트를 지원하는 것을 목표로 합니다.
+공기질에 따라 꽃봉오리가 열리고 닫히며 LED·LCD로 상태를 알려 주는 "환기알리미" 센서 스테이션입니다.
 
 ## 주요 기능
 
-- [x] 센서 4종 개별 측정 (I2C / UART)
+- [x] 센서 4종 측정 및 통합 측정 루프 (I2C / UART)
 - [x] 통합 회로 설계 (Overall.SchDoc)
-- [ ] 센서 통합 측정 루프
+- [x] 웹 대시보드 (SoftAP 접속, 센서값·배터리 잔량 표시)
+- [x] CO₂ 연동 꽃(서보) 개폐 + RGB LED 표시
+- [x] 배터리 전원 (정전 대비) 및 잔량 측정
+- [ ] LCD 표시 (ILI9341, 현재 단색 채우기만 구현)
+- [ ] 무선 데이터 전송 (모니터링 플랫폼 연동)
 - [ ] 엣지 AI 추론
-- [x] 무선 데이터 전송 (실시간 모니터링 플랫폼)
 - [ ] OTA 펌웨어 업데이트
-- [ ] LCD 표시
-- [x] 배터리 전원 전환 (정전 대비)
 
 ## 하드웨어 구성
 
@@ -29,16 +30,19 @@ Edge AI 기반 환경 센서 스테이션 및 실시간 모니터링 플랫폼 �
 | CO₂ | CM1107 | CO₂ (NDIR) | I2C (0x31) |
 | 포름알데히드 | CB-HCHO-V4S | HCHO | UART |
 | 전원 | LiPo 3.7V (JST-PH 2.0) + DC-DC 5V 승압 | - | - |
+| 액추에이터 | SG90 서보 (꽃 개폐), RGB LED 모듈 | - | PWM / GPIO |
+| 디스플레이 | ILI9341 2.4" TFT (터치 미사용) | - | SPI |
 
 ### 핀 연결
 
 | 신호 | ESP32-S3 | 연결 대상 |
 |---|---|---|
-| I2C SDA | GPIO9 | BME280, PM2009, CM1107 (공용 버스, 4.7kΩ 풀업 → 3.3V) |
-| I2C SCL | GPIO10 | BME280, PM2009, CM1107 (공용 버스, 4.7kΩ 풀업 → 3.3V) |
-| UART TX | TXD0 | CB-HCHO RXD |
-| UART RX | RXD0 | CB-HCHO TXD |
-| BT+ / BT- | 배터리 커넥터 | LiPo 3.7V |
+| I2C SDA / SCL | GPIO9 / GPIO10 | BME280, PM2009, CM1107 (공용 버스, 4.7kΩ 풀업 → 3.3V) |
+| UART TX / RX | GPIO43 / GPIO44 | CB-HCHO RXD / TXD |
+| 서보 신호 | GPIO4 | SG90 (닫힘 19° / 열림 80°) |
+| RGB LED | GPIO5 / 6 / 7 | R / G / B |
+| 배터리 전압 | GPIO3 (ADC1_CH2) | 분압 1/2 |
+| LCD SPI | MOSI 11, SCLK 12, CS 48, DC 47, RST 21, BL 14 | ILI9341 |
 
 ### 전원 구성
 
@@ -58,8 +62,8 @@ LiPo 3.7V ──► LOLIN S3 Pro (BT+/BT-) ──VIN──► DC-DC 5V 승압 �
 ## 빌드 및 업로드
 
 ```bash
-git clone https://github.com/MHK-univ/CAP_SensorStation.git
-cd CAP_SensorStation
+git clone -b dev https://github.com/MHK-univ/sensor_station_firmware.git
+cd sensor_station_firmware
 idf.py set-target esp32s3
 idf.py build
 idf.py -p COMx flash monitor
@@ -70,14 +74,23 @@ idf.py -p COMx flash monitor
 ## 폴더 구조
 
 ```
-CAP_SensorStation/
-├─ main/            # 애플리케이션 로직
-├─ components/      # 센서별 드라이버 (bme280, cm1107, pm2009, cb_hcho)
-├─ docs/            # 회로도, 데이터시트, 테스트 결과
-├─ hardware/        # 회로도(SchDoc), PCB, 패키징(STEP)
-├─ archive/         # 센서별 단독 테스트 코드 (보관용)
+sensor_station_firmware/
+├─ main/                 # app_main (초기화 호출만)
+├─ components/
+│  ├─ board_config/      # 핀·배선 상수
+│  ├─ bme280, cm1107, pm2009, cb_hcho, battery/   # 센서 드라이버
+│  ├─ sensor_hub/        # I2C 버스 + 측정 태스크 + 값 공유
+│  ├─ servo_flower/      # 꽃(서보) 제어
+│  ├─ status_led/        # RGB LED
+│  ├─ display_ili9341/   # LCD
+│  ├─ env_control/       # CO2 → LED·꽃·LCD 제어
+│  ├─ wifi_manager/      # SoftAP
+│  └─ web_server/        # 대시보드, /data JSON
+├─ docs/                 # 데이터시트, 회로도 PDF
+├─ hardware/             # Altium 회로도/PCB
+├─ archive/              # 센서별 단독 테스트 코드 (보관용)
 ├─ sdkconfig.defaults
-└─ partitions.csv   # OTA 파티션 테이블
+└─ partitions.csv
 ```
 
 ## 개발 규칙
