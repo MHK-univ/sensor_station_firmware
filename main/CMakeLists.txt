@@ -1,6 +1,4 @@
 idf_component_register(SRCS "main.c"
-                    INCLUDE_DIRS "."
-                    PRIV_REQUIRES esp_driver_i2c esp_driver_uart esp_driver_ledc
-                                  esp_driver_gpio esp_wifi esp_netif esp_event
-                                  nvs_flash esp_http_server esp_adc)
-                    
+                       INCLUDE_DIRS "."
+                       REQUIRES board_config sensor_hub servo_flower status_led
+                                display_ili9341 env_control wifi_manager web_server)
