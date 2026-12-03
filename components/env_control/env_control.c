@@ -3,7 +3,7 @@
 #include "servo_flower.h"
 #include "status_led.h"
 #include <math.h>
-#include "display_ili9341.h"
+#include "face_eyes.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -32,9 +32,9 @@ air_level_t env_control_level(void) { return s_level; }
 static void apply_level(air_level_t lv)
 {
     switch (lv) {
-    case AIR_GOOD:   status_led_set(0, 1, 0); display_ili9341_fill(LCD_RGB565(0, 200, 0));   break;
-    case AIR_NORMAL: status_led_set(1, 1, 0); display_ili9341_fill(LCD_RGB565(230, 200, 0)); break;
-    default:         status_led_set(1, 0, 0); display_ili9341_fill(LCD_RGB565(220, 0, 0));   break;
+    case AIR_GOOD:   status_led_set(0, 1, 0); face_eyes_set_level(0); break;
+    case AIR_NORMAL: status_led_set(1, 1, 0); face_eyes_set_level(1); break;
+    default:         status_led_set(1, 0, 0); face_eyes_set_level(2); break;
     }
 }
 
