@@ -39,8 +39,8 @@ static void sensor_task(void *arg)
         s_data = d;
         xSemaphoreGive(s_lock);
 
-        printf("CO2:%d PM2.5:%d T:%.1f H:%.1f HCHO:%.3f BAT:%.2fV(%d%%)\n",
-               d.co2, d.pm25, d.temp, d.hum, d.hcho, d.bat_v, d.bat_pct);
+        printf("CO2:%d PM2.5:%d T:%.1f H:%.1f HCHO:%.3f BAT:%.2fV(%d%%) FLOWER:%ddeg\n\n",
+               d.co2, d.pm25, d.temp, d.hum, d.hcho, d.bat_v, d.bat_pct, servo_flower_get_angle());
         vTaskDelay(pdMS_TO_TICKS(PERIOD_MS));
     }
 }
