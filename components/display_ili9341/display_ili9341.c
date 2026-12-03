@@ -62,7 +62,8 @@ esp_err_t display_ili9341_init(void)
     };
     if ((err = esp_lcd_new_panel_ili9341(io, &pc, &s_panel)) != ESP_OK) return err;
     esp_lcd_panel_reset(s_panel);
-    esp_lcd_panel_init(s_panel);
+    esp_lcd_panel_init(s_panel); 
+    esp_lcd_panel_mirror(s_panel, false, true);   // 상하 반전 (X, Y)
     esp_lcd_panel_disp_on_off(s_panel, true);
 
     gpio_set_direction(PIN_LCD_BL, GPIO_MODE_OUTPUT);

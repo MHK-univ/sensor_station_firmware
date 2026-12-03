@@ -6,8 +6,13 @@
 #include "servo_flower.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#include "driver/usb_serial_jtag.h"
+#include "driver/usb_serial_jtag_vfs.h"
+#endif
 
-#define LINE_MAX 32
+#define CMD_BUF_LEN 32
 
 static bool s_dev;
 
@@ -66,7 +71,7 @@ static void handle_dev(char *line)
 
 static void console_task(void *arg)
 {
-    char line[LINE_MAX];
+    char line[CMD_BUF_LEN];
     int n = 0;
     setvbuf(stdin, NULL, _IONBF, 0);
     while (1) {
@@ -85,7 +90,7 @@ static void console_task(void *arg)
             } else handle_dev(line);
         } else if ((ch == 0x08 || ch == 0x7f) && n > 0) {
             n--; printf("\b \b");
-        } else if (isprint(ch) && n < LINE_MAX - 1) {
+        } else if (isprint(ch) && n < CMD_BUF_LEN - 1) {
             line[n++] = (char)ch; putchar(ch);
         }
     }
@@ -93,6 +98,11 @@ static void console_task(void *arg)
 
 esp_err_t dev_console_start(void)
 {
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    usb_serial_jtag_driver_install(&cfg);
+    usb_serial_jtag_vfs_use_driver();      // stdin/stdout을 드라이버 경유로 전환
+#endif
     return xTaskCreate(console_task, "dev_console", 3072, NULL, 3, NULL) == pdPASS
            ? ESP_OK : ESP_FAIL;
 }
